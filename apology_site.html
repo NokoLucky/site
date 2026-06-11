@@ -1,0 +1,149 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .page { min-height: 600px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 2rem 1rem; text-align: center; }
+  .petals { position: relative; width: 100%; height: 60px; overflow: hidden; margin-bottom: 1rem; }
+  .petal { position: absolute; font-size: 22px; animation: fall linear infinite; opacity: 0; }
+  @keyframes fall {
+    0%   { transform: translateY(-30px) rotate(0deg);   opacity: 1; }
+    100% { transform: translateY(80px)  rotate(360deg); opacity: 0; }
+  }
+  .big-emoji { font-size: 80px; margin: 1rem 0; transition: all 0.4s ease; display: block; }
+  .title { font-size: 26px; font-weight: 500; color: #b5477a; margin-bottom: 0.5rem; }
+  .subtitle { font-size: 15px; color: #c07099; margin-bottom: 1.5rem; line-height: 1.6; max-width: 400px; }
+  .letter { background: #fff0f7; border: 1.5px solid #f4b8d4; border-radius: 16px; padding: 1.25rem 1.5rem; max-width: 420px; width: 100%; margin: 0 auto 1.75rem; font-size: 15px; color: #8a3060; line-height: 1.75; text-align: left; }
+  .letter .highlight { color: #d45890; font-weight: 500; }
+  .question { font-size: 18px; font-weight: 500; color: #b5477a; margin-bottom: 1.25rem; }
+  .btn-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+  .btn { border: none; border-radius: 50px; padding: 14px 36px; font-size: 16px; font-weight: 500; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; display: flex; align-items: center; gap: 8px; }
+  .btn:hover { transform: scale(1.07); }
+  .btn-yes { background: linear-gradient(135deg, #f9a8d4, #f472b6); color: #fff; box-shadow: 0 4px 14px #f9a8d440; }
+  .btn-no  { background: linear-gradient(135deg, #e9d5ff, #c084fc); color: #fff; box-shadow: 0 4px 14px #c084fc30; }
+  .response-card { border-radius: 20px; padding: 1.5rem 2rem; max-width: 420px; width: 100%; margin: 0 auto; animation: pop 0.5s ease; display: none; }
+  @keyframes pop { 0%{transform:scale(0.7);opacity:0} 60%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+  .response-yes { background: #fff0f9; border: 1.5px solid #f4b8d4; }
+  .response-no  { background: #f3f0ff; border: 1.5px solid #d8b4fe; }
+  .response-title { font-size: 22px; font-weight: 500; margin-bottom: 0.5rem; }
+  .response-text  { font-size: 14px; line-height: 1.7; }
+  .confetti-piece { position: fixed; pointer-events: none; font-size: 18px; animation: confettiFall 2s ease forwards; z-index: 999; }
+  @keyframes confettiFall { 0%{opacity:1;transform:translateY(0) rotate(0)} 100%{opacity:0;transform:translateY(300px) rotate(720deg)} }
+  .stars { letter-spacing: 4px; font-size: 18px; margin-bottom: 4px; }
+  .no-btns { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 1rem; }
+  .no-btns button { background: #ede9fe; border: 1px solid #ddd6fe; border-radius: 50px; padding: 10px 24px; color: #7c3aed; font-size: 14px; cursor: pointer; transition: transform 0.15s; }
+  .no-btns button:hover { transform: scale(1.05); }
+</style>
+
+<div class="page" id="mainPage">
+  <div class="petals" id="petalsContainer"></div>
+
+  <span class="big-emoji" id="mainEmoji">🥺</span>
+  <p class="title">I owe you a proper sorry 💕</p>
+  <p class="subtitle">I know saying sorry isn't always enough, so I made you this little space to feel it for real.</p>
+
+  <div class="letter">
+    Hey 🌸<br><br>
+    What I said was <span class="highlight">meant as a joke</span> — but the moment you told me it landed wrong, I realised it didn't matter what I meant. <span class="highlight">What matters is how it made you feel</span>, and I'm genuinely sorry for that.<br><br>
+    You deserve better from someone who <span class="highlight">cares about you</span> the way I do. I really do. 💜
+  </div>
+
+  <p class="question">So… do you forgive me? 🙈</p>
+  <div class="btn-row" id="btnRow">
+    <button class="btn btn-yes" onclick="handleYes()">💖 Yes, I forgive you</button>
+    <button class="btn btn-no"  id="noBtn" onclick="handleNo()">😤 Not yet…</button>
+  </div>
+
+  <div class="response-card response-yes" id="yesCard">
+    <p class="stars">✨🌸💖🌸✨</p>
+    <p class="response-title" style="color:#c2185b;">Yaaaay!! 🥳</p>
+    <p class="response-text" style="color:#9c3070;">
+      You just made my whole day 💕 I promise to think before I speak. You mean a lot to me and I never want to hurt your feelings again. Thank you for giving me a chance. 🌷
+    </p>
+  </div>
+
+  <div class="response-card response-no" id="noCard">
+    <p style="font-size:56px; margin-bottom:8px;">😢</p>
+    <p class="response-title" style="color:#7c3aed;">That's okay…</p>
+    <p class="response-text" style="color:#6d28d9;">
+      I understand. I won't rush you. I'll just keep being here, being better, and hoping you find it in your heart one day. 💜 Take all the time you need.
+    </p>
+    <div class="no-btns">
+      <button onclick="tryAgain()">💌 Let me try again?</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const petalEmojis = ['🌸','🌺','💕','✨','🌷','💗','🫧'];
+const container = document.getElementById('petalsContainer');
+
+function spawnPetals() {
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('span');
+    el.className = 'petal';
+    el.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+    el.style.left = (Math.random() * 95) + '%';
+    el.style.animationDuration = (2 + Math.random() * 3) + 's';
+    el.style.animationDelay = (Math.random() * 4) + 's';
+    el.style.fontSize = (14 + Math.random() * 12) + 'px';
+    container.appendChild(el);
+  }
+}
+spawnPetals();
+
+function handleYes() {
+  document.getElementById('mainEmoji').textContent = '😊💖';
+  document.getElementById('btnRow').style.display = 'none';
+  const c = document.getElementById('yesCard');
+  c.style.display = 'block';
+  launchConfetti();
+}
+
+function handleNo() {
+  const noBtn = document.getElementById('noBtn');
+  const rect = noBtn.getBoundingClientRect();
+  noBtn.style.position = 'fixed';
+  noBtn.style.top  = (Math.random() * 60 + 10) + 'vh';
+  noBtn.style.left = (Math.random() * 70 + 5)  + 'vw';
+  noBtn.style.zIndex = '9999';
+
+  if (window._noCount === undefined) window._noCount = 0;
+  window._noCount++;
+  if (window._noCount >= 3) {
+    noBtn.remove();
+    document.getElementById('mainEmoji').textContent = '😢';
+    document.getElementById('btnRow').style.display = 'none';
+    const c = document.getElementById('noCard');
+    c.style.display = 'block';
+  }
+}
+
+function tryAgain() {
+  document.getElementById('noCard').style.display = 'none';
+  document.getElementById('mainEmoji').textContent = '🥺';
+  const noBtn = document.createElement('button');
+  noBtn.className = 'btn btn-no';
+  noBtn.id = 'noBtn';
+  noBtn.innerHTML = '😤 Not yet…';
+  noBtn.onclick = handleNo;
+  window._noCount = 0;
+  document.getElementById('btnRow').style.display = 'flex';
+  document.getElementById('btnRow').appendChild(noBtn);
+}
+
+function launchConfetti() {
+  const pieces = ['💖','🌸','✨','🎉','💕','🌷','🫧','💗'];
+  for (let i = 0; i < 24; i++) {
+    setTimeout(() => {
+      const el = document.createElement('span');
+      el.className = 'confetti-piece';
+      el.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+      el.style.left = (Math.random() * 95) + 'vw';
+      el.style.top  = (Math.random() * 30) + 'vh';
+      el.style.fontSize = (14 + Math.random() * 14) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }, i * 80);
+  }
+}
+</script>
